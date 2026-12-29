@@ -1,0 +1,462 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#143d2b">
+<title>GREEN AI | Plant Doctor</title>
+<style>
+:root{--green:#1e6b45;--deep:#143d2b;--mint:#eaf5ed;--ink:#193126;--muted:#64756b;--line:#dce9df;--white:#fff}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(145deg,#f5faf5,#eaf4eb);font-family:Tahoma,Arial,sans-serif;color:var(--ink);min-height:100vh}
+header{background:var(--deep);color:white;padding:22px max(5vw,20px);display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
+.brand{font-size:24px;font-weight:800;letter-spacing:1px}.brand span{color:#a9dfb5}.tag{font-size:13px;color:#d3e9d8;margin-top:5px}
+.lang{border:1px solid #6c9679;background:transparent;color:white;border-radius:30px;padding:9px 14px;cursor:pointer}
+main{max-width:1000px;margin:38px auto;padding:0 18px 50px}
+.hero{text-align:center;margin-bottom:28px}.eyebrow{color:var(--green);font-weight:bold;font-size:13px;letter-spacing:1px}
+h1{font-size:clamp(27px,5vw,42px);margin:10px 0;color:var(--deep)}.intro{color:var(--muted);line-height:1.8;max-width:680px;margin:auto}
+.panel{background:white;border:1px solid var(--line);border-radius:24px;padding:clamp(18px,4vw,32px);box-shadow:0 14px 40px #174b2510}
+.upload{border:2px dashed #9fc5a8;border-radius:18px;background:#f7fbf7;padding:28px 18px;text-align:center;cursor:pointer;transition:.2s}
+.upload:hover{border-color:var(--green);background:#f0f8f1}.upload strong{display:block;font-size:18px;margin:12px 0 6px}.upload small{color:var(--muted)}
+.upload-icon{font-size:38px}.preview{display:none;margin:18px auto 0;max-width:320px}.preview img{width:100%;max-height:260px;object-fit:contain;border-radius:14px;border:1px solid var(--line)}
+.actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:20px}.btn{border:0;border-radius:12px;padding:14px 22px;font-size:15px;font-weight:bold;cursor:pointer}
+.primary{background:var(--green);color:white;flex:1}.primary:disabled{opacity:.55;cursor:not-allowed}.secondary{background:var(--mint);color:var(--deep)}
+.status{margin-top:16px;color:var(--muted);font-size:14px;line-height:1.7;min-height:22px}.result{display:none;margin-top:22px;background:#fbfefb;border:1px solid var(--line);border-radius:18px;padding:22px;line-height:1.9;white-space:pre-wrap;overflow-wrap:anywhere}
+.result h2{margin:0 0 12px;color:var(--deep);font-size:21px}.note{font-size:12px;color:var(--muted);line-height:1.8;margin:18px 2px 0}\n.qa{margin-top:24px;border-top:1px solid var(--line);padding-top:22px}.qa h2{color:var(--deep);margin:0 0 8px;font-size:22px}.qa p{color:var(--muted);font-size:14px;line-height:1.8;margin:0 0 14px}.question{width:100%;min-height:115px;resize:vertical;border:1px solid var(--line);border-radius:14px;padding:14px;font:inherit;line-height:1.8;outline:none}.question:focus{border-color:var(--green);box-shadow:0 0 0 3px #1e6b4515}.qa-result{display:none;margin-top:16px;background:#f7fbf7;border:1px solid var(--line);border-radius:16px;padding:18px;line-height:1.9;white-space:pre-wrap;overflow-wrap:anywhere}
+.tabs{display:flex;gap:10px;justify-content:center;margin:0 auto 24px;flex-wrap:wrap}
+.tab-btn{border:1px solid #c8ddce;background:#fff;color:var(--deep);padding:12px 24px;border-radius:14px;font:inherit;font-weight:bold;cursor:pointer}
+.tab-btn.active{background:var(--deep);color:#fff;border-color:var(--deep)}
+.tab-page{display:none}.tab-page.active{display:block}
+.farm-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:18px}
+.farm-head h2{margin:0;color:var(--deep);font-size:25px}
+.live-pill{display:inline-flex;align-items:center;gap:8px;background:#edf7ef;color:#28623d;border:1px solid #d4e9d9;border-radius:30px;padding:8px 13px;font-size:13px;font-weight:bold}
+.live-dot{width:9px;height:9px;border-radius:50%;background:#24a35a;display:inline-block}
+.live-dot.off{background:#d18b32}
+.reading-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
+.reading{background:#f8fcf8;border:1px solid var(--line);border-radius:17px;padding:18px;min-height:112px}
+.reading .r-label{font-size:13px;color:var(--muted);margin-bottom:10px}
+.reading .r-value{font-size:clamp(23px,4vw,31px);font-weight:800;color:var(--deep);direction:ltr;text-align:right}
+.reading .r-unit{font-size:13px;color:var(--muted);font-weight:normal}
+.state-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px;margin-top:13px}
+.state-card{border-radius:17px;padding:18px;background:#f2f8f3;border:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:10px}
+.state-card strong{font-size:16px;color:var(--deep)}
+.state-value{font-weight:800;font-size:16px;padding:8px 12px;border-radius:10px;background:#e1f3e6;color:#176438;white-space:nowrap}
+.state-value.off{background:#f9ece7;color:#9a4c35}
+.farm-foot{color:var(--muted);font-size:12px;margin-top:16px;line-height:1.8}
+.farm-error{color:#9a4c35;background:#fff6f2;border:1px solid #f0d8ce;padding:12px 14px;border-radius:12px;margin-top:14px;display:none;font-size:13px;line-height:1.7}
+.farm-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.refresh-btn{border:1px solid #cfe1d2;background:#f4faf5;color:#1b5b39;border-radius:12px;padding:9px 13px;font:inherit;font-size:13px;font-weight:bold;cursor:pointer}
+.refresh-btn:disabled{opacity:.55;cursor:wait}
+.farm-meta{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;color:var(--muted);font-size:12px;margin-top:15px}
+.reading-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.reading{position:relative;overflow:hidden}
+.reading:after{content:"";position:absolute;inset-inline-start:0;top:0;bottom:0;width:3px;background:#b8d9bf}
+.state-card{min-height:70px}
+.live-pill{white-space:nowrap}
+.live-dot{box-shadow:0 0 0 4px #24a35a18}
+.live-dot.off{box-shadow:0 0 0 4px #d18b3218}
+@media(min-width:700px){.reading-grid{grid-template-columns:repeat(4,minmax(0,1fr))}.state-row{grid-template-columns:repeat(3,minmax(0,1fr))}}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:0 15px 25px}
+[dir="ltr"] .intro,[dir="ltr"] .note{text-align:left}
+
+/* Plant photo picker and square preview: keep every edge inside the upload card */
+.upload{
+  display:block;
+  width:100%;
+  max-width:100%;
+  min-width:0;
+  overflow:hidden;
+  padding:24px 16px;
+}
+.preview{
+  display:none;
+  width:min(100%, 280px);
+  max-width:100%;
+  aspect-ratio:1 / 1;
+  height:auto;
+  margin:16px auto 0;
+  padding:6px;
+  overflow:hidden;
+  border:1px solid var(--line);
+  border-radius:16px;
+  background:#fff;
+}
+.preview img{
+  display:block;
+  width:100%;
+  height:100%;
+  max-width:100%;
+  max-height:none;
+  object-fit:contain;
+  object-position:center;
+  border:0;
+  border-radius:10px;
+}
+@media(max-width:560px){
+  .upload{padding:20px 12px;}
+  .preview{width:min(100%, 240px);margin-top:14px;padding:5px;border-radius:14px;}
+}
+
+/* Responsive layout: prevent cards, controls and long text from colliding */
+html{width:100%;overflow-x:hidden;-webkit-text-size-adjust:100%;}
+body{width:100%;max-width:100%;overflow-x:hidden;}
+main{width:100%;min-width:0;}
+header,main,.panel,.tab-page,.hero,.qa,.farm-head,.farm-actions,.farm-meta{min-width:0;}
+.panel{overflow:hidden;}
+.tabs{width:100%;}
+.tab-btn{min-width:0;max-width:100%;overflow-wrap:anywhere;}
+.reading,.state-card{min-width:0;}
+.reading .r-label,.state-card strong,.farm-meta span,.farm-foot,.farm-error{overflow-wrap:anywhere;}
+.reading .r-value{max-width:100%;overflow-wrap:anywhere;}
+.question{display:block;width:100%;max-width:100%;min-width:0;}
+.result,.qa-result{max-width:100%;overflow-wrap:anywhere;word-break:break-word;}
+.preview{width:100%;}
+.actions .btn{min-width:0;}
+
+@media(max-width:560px){
+  header{padding:16px;gap:12px;}
+  .brand{font-size:21px;}
+  main{margin:22px auto 0;padding:0 12px 34px;}
+  .hero{margin-bottom:20px;}
+  h1{font-size:clamp(25px,7vw,34px);line-height:1.35;}
+  .intro{font-size:14px;}
+  .panel{padding:16px;border-radius:18px;}
+  .upload{padding:22px 12px;}
+  .actions{gap:9px;}
+  .actions .btn{flex:1 1 100%;width:100%;padding:13px 14px;}
+  .qa{margin-top:20px;padding-top:18px;}
+  .qa h2{font-size:20px;}
+  .question{min-height:105px;font-size:16px;}
+  .farm-head{align-items:stretch;}
+  .farm-head h2{font-size:21px;}
+  .farm-actions{width:100%;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;}
+  .live-pill{max-width:100%;white-space:normal;}
+  .refresh-btn{max-width:100%;}
+  .reading-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;}
+  .reading{padding:13px;min-height:100px;}
+  .reading .r-label{font-size:12px;line-height:1.5;}
+  .reading .r-value{font-size:clamp(20px,6vw,27px);}
+  .state-row{grid-template-columns:1fr;gap:9px;}
+  .state-card{padding:13px;flex-wrap:wrap;}
+  .farm-meta{display:flex;flex-direction:column;gap:5px;}
+}
+@media(max-width:360px){
+  main{padding-right:9px;padding-left:9px;}
+  .panel{padding:13px;}
+  .reading-grid{grid-template-columns:1fr;}
+  .tab-btn{padding:10px 12px;font-size:14px;flex:1 1 120px;}
+  .farm-head h2{font-size:19px;}
+}
+</style>
+</head>
+<body>
+<header>
+  <div><div class="brand">GREEN <span>AI</span></div><div class="tag" data-ar="مساعد ذكي لفهم صحة النباتات" data-en="Smart assistant for plant health">مساعد ذكي لفهم صحة النباتات</div></div>
+  <button class="lang" id="langBtn" type="button">English</button>
+</header>
+<main>
+  <nav class="tabs" aria-label="Main sections">
+    <button class="tab-btn active" id="doctorTab" type="button" data-ar="🌿 Plant Doctor" data-en="🌿 Plant Doctor">🌿 Plant Doctor</button>
+    <button class="tab-btn" id="farmTab" type="button" data-ar="🌱 مزرعتي" data-en="🌱 My Farm">🌱 مزرعتي</button>
+  </nav>
+  <div id="doctorPage" class="tab-page active">
+  <section class="hero">
+    <div class="eyebrow">PLANT DOCTOR</div>
+    <h1 data-ar="خلّينا نطمن على نباتك" data-en="Let's check your plant">خلّينا نطمن على نباتك</h1>
+    <p class="intro" data-ar="ارفعي صورة واضحة للنبات أو الورقة، وسيحللها الذكاء الاصطناعي ويعرض الأعراض والأسباب المحتملة وخطوات العناية المقترحة." data-en="Upload a clear photo of your plant or leaf. AI will review visible symptoms and suggest possible causes and care steps.">ارفعي صورة واضحة للنبات أو الورقة، وسيحللها الذكاء الاصطناعي ويعرض الأعراض والأسباب المحتملة وخطوات العناية المقترحة.</p>
+  </section>
+
+  <section class="panel">
+    <label class="upload" for="plantImage">
+      <div class="upload-icon">🌿</div>
+      <strong data-ar="اختاري صورة النبات" data-en="Choose a plant photo">اختاري صورة النبات</strong>
+      <small data-ar="JPG أو PNG أو WEBP — صورة واحدة واضحة" data-en="JPG, PNG or WEBP — one clear photo">JPG أو PNG أو WEBP — صورة واحدة واضحة</small>
+      <div class="preview" id="preview"><img id="previewImg" alt="Plant preview"></div>
+    </label>
+    <input id="plantImage" type="file" accept="image/jpeg,image/png,image/webp" hidden>
+    <div class="actions">
+      <button class="btn primary" id="analyzeBtn" type="button" disabled data-ar="حلّل النبات الآن" data-en="Analyze plant">حلّل النبات الآن</button>
+      <button class="btn secondary" id="resetBtn" type="button" data-ar="إعادة تعيين" data-en="Reset">إعادة تعيين</button>
+    </div>
+    <div class="status" id="status" role="status" aria-live="polite"></div>
+    <section class="result" id="result" aria-live="polite">
+      <h2 data-ar="نتيجة التحليل" data-en="Analysis result">نتيجة التحليل</h2>
+      <div id="resultText"></div>
+    </section>
+    <p class="note" data-ar="تنبيه: النتيجة تقدير بصري مبدئي وليست تشخيصًا معمليًا. قد تتشابه أعراض أمراض مختلفة، لذلك يُفضّل مراجعة مهندس زراعي قبل استخدام أي مبيد أو علاج كيميائي." data-en="Note: This is a preliminary visual assessment, not a laboratory diagnosis. Different conditions can look alike. Consult an agricultural specialist before applying pesticides or chemical treatments.">تنبيه: النتيجة تقدير بصري مبدئي وليست تشخيصًا معمليًا. قد تتشابه أعراض أمراض مختلفة، لذلك يُفضّل مراجعة مهندس زراعي قبل استخدام أي مبيد أو علاج كيميائي.</p>
+  </section>
+
+  <section class="panel qa">
+    <h2 data-ar="اسألي GREEN AI" data-en="Ask GREEN AI">اسألي GREEN AI</h2>
+    <p data-ar="اسألي أي سؤال عن النباتات والزراعة والعناية بها، حتى لو معندكيش صورة." data-en="Ask anything about plants, gardening and plant care — no photo needed.">اسألي أي سؤال عن النباتات والزراعة والعناية بها، حتى لو معندكيش صورة.</p>
+    <textarea class="question" id="questionInput" data-placeholder-ar="مثال: ليه أوراق النعناع بتصفر؟ وإزاي أعتني بيه؟" data-placeholder-en="Example: Why are my mint leaves turning yellow, and how should I care for it?" placeholder="مثال: ليه أوراق النعناع بتصفر؟ وإزاي أعتني بيه؟"></textarea>
+    <div class="actions">
+      <button class="btn primary" id="askBtn" type="button" data-ar="إرسال السؤال" data-en="Ask question">إرسال السؤال</button>
+      <button class="btn secondary" id="clearQuestionBtn" type="button" data-ar="مسح" data-en="Clear">مسح</button>
+    </div>
+    <div class="status" id="questionStatus" role="status" aria-live="polite"></div>
+    <div class="qa-result" id="questionResult" aria-live="polite"></div>
+  </section>
+  </div>
+
+  <section id="farmPage" class="tab-page">
+    <section class="panel">
+      <div class="farm-head">
+        <h2 data-ar="🌱 بيانات مزرعتي" data-en="🌱 My Farm Readings">🌱 بيانات مزرعتي</h2>
+        <div class="farm-actions">
+          <span class="live-pill"><span class="live-dot off" id="farmDot"></span><span id="farmConnection" data-ar="في انتظار البيانات" data-en="Waiting for data">في انتظار البيانات</span></span>
+          <button class="refresh-btn" id="farmRefreshBtn" type="button" data-ar="↻ تحديث الآن" data-en="↻ Refresh now">↻ تحديث الآن</button>
+        </div>
+      </div>
+      <div class="reading-grid">
+        <div class="reading"><div class="r-label" data-ar="🌡️ درجة الحرارة" data-en="🌡️ Temperature">🌡️ درجة الحرارة</div><div class="r-value" id="farmTemp">-- <span class="r-unit">°C</span></div></div>
+        <div class="reading"><div class="r-label" data-ar="💧 رطوبة الهواء" data-en="💧 Air Humidity">💧 رطوبة الهواء</div><div class="r-value" id="farmHumidity">-- <span class="r-unit">%</span></div></div>
+        <div class="reading"><div class="r-label" data-ar="🌱 رطوبة التربة" data-en="🌱 Soil Moisture">🌱 رطوبة التربة</div><div class="r-value" id="farmSoil">-- <span class="r-unit">%</span></div></div>
+        <div class="reading"><div class="r-label" data-ar="☀️ قراءة الضوء" data-en="☀️ Light Reading">☀️ قراءة الضوء</div><div class="r-value" id="farmLight">--</div></div>
+      </div>
+      <div class="state-row">
+        <div class="state-card"><strong data-ar="🚿 المضخة" data-en="🚿 Water Pump">🚿 المضخة</strong><span class="state-value" id="farmPump">--</span></div>
+        <div class="state-card"><strong data-ar="🪟 الشباك" data-en="🪟 Window">🪟 الشباك</strong><span class="state-value" id="farmWindow">--</span></div>
+        <div class="state-card"><strong data-ar="🌀 المروحة" data-en="🌀 Fan">🌀 المروحة</strong><span class="state-value" id="farmFan">--</span></div>
+      </div>
+      <div class="farm-error" id="farmError"></div>
+      <div class="farm-meta">
+        <span id="farmLastUpdate" data-ar="آخر تحديث: لم يتم الاستلام بعد" data-en="Last update: not received yet">آخر تحديث: لم يتم الاستلام بعد</span>
+        <span data-ar="تحديث تلقائي كل 3 ثوانٍ" data-en="Auto refresh every 3 seconds">تحديث تلقائي كل 3 ثوانٍ</span>
+      </div>
+      <div class="farm-foot" data-ar="القراءات تُعرض كما ترسلها وحدة المزرعة. نسبة رطوبة التربة تعتمد على معايرة الحساس الحالية." data-en="Values are shown as sent by the farm controller. Soil moisture percentage depends on the current sensor calibration.">القراءات تُعرض كما ترسلها وحدة المزرعة. نسبة رطوبة التربة تعتمد على معايرة الحساس الحالية.</div>
+    </section>
+  </section>
+</main>
+<footer>GREEN AI · Plant health assistant</footer>
+<script>
+const API_URL = "https://plant-disease-api.stayalive4u3.workers.dev";
+const FARM_API_URL = "https://green-farm-api.stayalive4u3.workers.dev/farm-data?farmId=green-farm-01";
+const fileInput = document.getElementById("plantImage");
+const preview = document.getElementById("preview");
+const previewImg = document.getElementById("previewImg");
+const analyzeBtn = document.getElementById("analyzeBtn");
+const resetBtn = document.getElementById("resetBtn");
+const statusBox = document.getElementById("status");
+const resultBox = document.getElementById("result");
+const resultText = document.getElementById("resultText");
+const langBtn = document.getElementById("langBtn");
+let selectedFile = null;
+let language = "ar";
+
+function setText(ar,en){return language==="ar"?ar:en}
+function setStatus(ar,en){statusBox.textContent=setText(ar,en)}
+fileInput.addEventListener("change",()=>{
+  const file=fileInput.files && fileInput.files[0];
+  resultBox.style.display="none"; resultText.textContent="";
+  if(!file){selectedFile=null;analyzeBtn.disabled=true;preview.style.display="none";return;}
+  if(!["image/jpeg","image/png","image/webp"].includes(file.type)){
+    selectedFile=null;analyzeBtn.disabled=true;setStatus("نوع الصورة غير مدعوم. اختاري JPG أو PNG أو WEBP.","Unsupported image type. Choose JPG, PNG or WEBP.");return;
+  }
+  if(file.size>5*1024*1024){
+    selectedFile=null;analyzeBtn.disabled=true;setStatus("حجم الصورة أكبر من 5 ميجابايت. اختاري صورة أصغر.","Image is larger than 5 MB. Please choose a smaller image.");return;
+  }
+  selectedFile=file;analyzeBtn.disabled=false;
+  previewImg.src=URL.createObjectURL(file);preview.style.display="block";
+  setStatus("الصورة جاهزة للتحليل.","Image ready for analysis.");
+});
+function fileToBase64(file){return new Promise((resolve,reject)=>{
+  const reader=new FileReader();reader.onload=()=>resolve(String(reader.result).split(",")[1]);reader.onerror=reject;reader.readAsDataURL(file);
+});}
+analyzeBtn.addEventListener("click",async()=>{
+  if(!selectedFile)return;
+  analyzeBtn.disabled=true;resultBox.style.display="none";
+  setStatus("جاري إرسال الصورة وتحليلها… قد يستغرق ذلك عدة ثوانٍ.","Uploading and analyzing… This may take a few seconds.");
+  try{
+    const base64=await fileToBase64(selectedFile);
+    const response=await fetch(API_URL,{
+      method:"POST",
+      headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({image:base64,mimeType:selectedFile.type})
+    });
+    const data=await response.json().catch(()=>({}));
+    if(!response.ok)throw new Error(data.details||data.error||("HTTP "+response.status));
+    if(!data.success||!data.analysis)throw new Error("The API returned an unexpected response.");
+    resultText.textContent=data.analysis;
+    resultBox.style.display="block";
+    setStatus("اكتمل التحليل. راجعي النتيجة والتنبيه أسفلها.","Analysis complete. Review the result and safety note.");
+  }catch(error){
+    setStatus("تعذر إكمال التحليل: "+error.message,"Analysis failed: "+error.message);
+  }finally{analyzeBtn.disabled=!selectedFile;}
+});
+resetBtn.addEventListener("click",()=>{
+  fileInput.value="";selectedFile=null;preview.style.display="none";previewImg.removeAttribute("src");
+  analyzeBtn.disabled=true;resultBox.style.display="none";resultText.textContent="";
+  setStatus("تمت إعادة التعيين. اختاري صورة جديدة.","Reset complete. Choose a new photo.");
+});
+
+const questionInput=document.getElementById("questionInput");
+const askBtn=document.getElementById("askBtn");
+const clearQuestionBtn=document.getElementById("clearQuestionBtn");
+const questionStatus=document.getElementById("questionStatus");
+const questionResult=document.getElementById("questionResult");
+askBtn.addEventListener("click",async()=>{
+  const question=questionInput.value.trim();
+  if(!question){questionStatus.textContent=setText("اكتبي سؤالك الأول.","Please enter your question first.");return;}
+  askBtn.disabled=true;questionResult.style.display="none";
+  questionStatus.textContent=setText("GREEN AI بيفكر في إجابتك…","GREEN AI is preparing an answer…");
+  try{
+    const response=await fetch(API_URL,{
+      method:"POST",headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({question})
+    });
+    const data=await response.json().catch(()=>({}));
+    if(!response.ok)throw new Error(data.details||data.error||("HTTP "+response.status));
+    if(!data.success||!data.analysis)throw new Error("The API returned an unexpected response.");
+    questionResult.textContent=data.analysis;questionResult.style.display="block";
+    questionStatus.textContent=setText("وصلت إجابتك 🌱","Your answer is ready 🌱");
+  }catch(error){questionStatus.textContent=setText("حصلت مشكلة: "+error.message,"Something went wrong: "+error.message);}
+  finally{askBtn.disabled=false;}
+});
+clearQuestionBtn.addEventListener("click",()=>{
+  questionInput.value="";questionResult.textContent="";questionResult.style.display="none";questionStatus.textContent="";
+});
+
+// MAIN TABS + LIVE FARM DASHBOARD
+const doctorTab=document.getElementById("doctorTab"), farmTab=document.getElementById("farmTab");
+const doctorPage=document.getElementById("doctorPage"), farmPage=document.getElementById("farmPage");
+const farmConnection=document.getElementById("farmConnection");
+const farmDot=document.getElementById("farmDot");
+const farmError=document.getElementById("farmError");
+const farmLastUpdate=document.getElementById("farmLastUpdate");
+const farmRefreshBtn=document.getElementById("farmRefreshBtn");
+let farmTimer=null;
+let farmRequestInProgress=false;
+let farmHasData=false;
+
+function showTab(which){
+  const isFarm=which==="farm";
+  doctorTab.classList.toggle("active",!isFarm);
+  farmTab.classList.toggle("active",isFarm);
+  doctorPage.classList.toggle("active",!isFarm);
+  farmPage.classList.toggle("active",isFarm);
+  if(isFarm){
+    loadFarmData();
+    if(!farmTimer) farmTimer=setInterval(loadFarmData,3000);
+  }
+}
+doctorTab.addEventListener("click",()=>showTab("doctor"));
+farmTab.addEventListener("click",()=>showTab("farm"));
+farmRefreshBtn.addEventListener("click",()=>loadFarmData(true));
+
+function firstValue(obj,keys){
+  for(const key of keys){
+    if(obj && obj[key]!==undefined && obj[key]!==null) return obj[key];
+  }
+  return null;
+}
+function displayNumber(id,value,suffix=""){
+  const el=document.getElementById(id);
+  if(value===null || value===""){
+    el.innerHTML="--"+(suffix?` <span class=\"r-unit\">${suffix}</span>`:"");
+    return;
+  }
+  const number=Number(value);
+  const formatted=Number.isFinite(number)
+    ? number.toFixed(id==="farmTemp"||id==="farmHumidity"?1:0)
+    : String(value);
+  el.innerHTML=formatted+(suffix?` <span class=\"r-unit\">${suffix}</span>`:"");
+}
+function displayState(id,value){
+  const el=document.getElementById(id);
+  if(value===null){
+    el.textContent="--";
+    el.classList.remove("off");
+    return;
+  }
+  const normalized=String(value).toLowerCase();
+  const on=value===true || value===1 || normalized==="true" || normalized==="on" || normalized==="open";
+  const isWindow=id==="farmWindow";
+  el.textContent=isWindow?(on?setText("مفتوح","OPEN"):setText("مغلق","CLOSED")):(on?"ON":"OFF");
+  el.classList.toggle("off",!on);
+}
+function setFarmConnection(connected){
+  farmDot.classList.toggle("off",!connected);
+  farmConnection.textContent=connected
+    ? setText("متصل — بيانات مباشرة","Connected — live data")
+    : setText("تعذر تحديث البيانات","Update unavailable");
+}
+function formatUpdateTime(value){
+  const date=value?new Date(value):new Date();
+  if(Number.isNaN(date.getTime())) return String(value||"");
+  return date.toLocaleTimeString(language==="ar"?"ar-EG":"en-GB",{hour:"2-digit",minute:"2-digit",second:"2-digit"});
+}
+async function loadFarmData(manual=false){
+  if(farmRequestInProgress) return;
+  farmRequestInProgress=true;
+  farmRefreshBtn.disabled=true;
+  if(manual) farmRefreshBtn.textContent=setText("جاري التحديث…","Refreshing…");
+  const controller=new AbortController();
+  const timeout=setTimeout(()=>controller.abort(),8000);
+  try{
+    const separator=FARM_API_URL.includes("?")?"&":"?";
+    const response=await fetch(FARM_API_URL+separator+"_ts="+Date.now(),{
+      method:"GET",
+      cache:"no-store",
+      headers:{"Accept":"application/json"},
+      signal:controller.signal
+    });
+    const data=await response.json().catch(()=>null);
+    if(!response.ok){
+      const message=data?.message||data?.error||("HTTP "+response.status);
+      throw new Error(message);
+    }
+    if(!data || data.success===false){
+      throw new Error(data?.message||"No farm data available yet");
+    }
+    const d=data.data||data.farm||data.farmData||data.readings||data.latest||data.record||data;
+    if(!d || typeof d!=="object" || !("temperature" in d || "soilPercent" in d || "pumpState" in d)){
+      throw new Error("The server response does not contain farm readings");
+    }
+    const temp=firstValue(d,["temperature","temp"]);
+    const humidity=firstValue(d,["humidity"]);
+    const soil=firstValue(d,["soilPercent","soilMoisture","soil"]);
+    const light=firstValue(d,["lightRaw","light"]);
+    const pump=firstValue(d,["pumpState","pump"]);
+    const windowState=firstValue(d,["windowOpen","windowState","window"]);
+    const fan=firstValue(d,["fanState","fanOn","fan"]);
+
+    displayNumber("farmTemp",temp,"°C");
+    displayNumber("farmHumidity",humidity,"%");
+    displayNumber("farmSoil",soil,"%");
+    displayNumber("farmLight",light);
+    displayState("farmPump",pump);
+    displayState("farmWindow",windowState);
+    displayState("farmFan",fan);
+
+    farmHasData=true;
+    setFarmConnection(true);
+    farmError.style.display="none";
+    farmLastUpdate.textContent=setText("آخر تحديث: ","Last update: ")+formatUpdateTime(d.updatedAt);
+  }catch(error){
+    setFarmConnection(false);
+    const message=error.name==="AbortError"
+      ? setText("انتهت مهلة الاتصال. هنجرب تاني تلقائيًا.","Connection timed out. Retrying automatically.")
+      : error.message;
+    farmError.textContent=(farmHasData
+      ? setText("تعذر جلب تحديث جديد؛ آخر قراءات ناجحة ما زالت معروضة. ","Could not fetch a new update; the last successful readings are still shown. ")
+      : setText("مش قادرين نستقبل بيانات المزرعة: ","Could not receive farm data: "))+message;
+    farmError.style.display="block";
+  }finally{
+    clearTimeout(timeout);
+    farmRequestInProgress=false;
+    farmRefreshBtn.disabled=false;
+    farmRefreshBtn.textContent=setText("↻ تحديث الآن","↻ Refresh now");
+  }
+}
+
+langBtn.addEventListener("click",()=>{
+  language=language==="ar"?"en":"ar";
+  document.documentElement.lang=language;document.documentElement.dir=language==="ar"?"rtl":"ltr";
+  document.querySelectorAll("[data-ar][data-en]").forEach(el=>el.textContent=el.dataset[language]);
+  questionInput.placeholder=questionInput.dataset["placeholder"+(language==="ar"?"Ar":"En")];
+  langBtn.textContent=language==="ar"?"English":"العربية";
+  if(selectedFile)setStatus("الصورة جاهزة للتحليل.","Image ready for analysis.");
+});
+</script>
+</body>
+</html>
